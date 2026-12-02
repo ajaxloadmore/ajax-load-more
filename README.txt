@@ -276,7 +276,7 @@ How to install Ajax Load More.
 
 == Changelog ==
 
-= 8.0.3 - November 30, 2026 =
+= 8.0.3 - December 2, 2026 =
 * SECURITY: Various security patches. Credit to the researcher, Vaibhav Sharma (itvaibhavsharma), who reported the issues discreetly.
 * NEW: Added `alm_allowed_post_types` filter to allow post types that are not publicly viewable to be queried.
 * UPDATE: Post types that are not publicly viewable (e.g. `publicly_queryable => false`) are no longer returned to visitors. Use the `alm_allowed_post_types` filter to restore them.

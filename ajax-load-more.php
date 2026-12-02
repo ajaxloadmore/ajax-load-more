@@ -15,7 +15,7 @@
  */
 
 define( 'ALM_VERSION', '8.0.3' );
-define( 'ALM_RELEASE', 'November 30, 2026' );
+define( 'ALM_RELEASE', 'December 2, 2026' );
 define( 'ALM_STORE_URL', 'https://ajaxloadmore.com' );
 
 require_once plugin_dir_path( __FILE__ ) . 'core/functions/install.php';
