@@ -8,6 +8,11 @@
 $shortcode = $attributes['shortcode'];
 
 if ( $shortcode ) {
+	// Buffer the output so shortcode brackets can be encoded before it is returned.
+	// Block output is part of `the_content`, which WordPress core runs `do_shortcode` over again after blocks render.
+	// Encoding prevents request-derived values (e.g. a search query) in the output from running as shortcodes.
+	ob_start();
+
 	echo do_shortcode( $shortcode );
 
 	// Query Loop support.
@@ -23,6 +28,8 @@ if ( $shortcode ) {
 			echo ALM_QUERY_LOOP::alm_query_loop_config( $query_id, $attributes, $block );
 		}
 	}
+
+	echo alm_encode_shortcode_brackets( ob_get_clean() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 } else {
 	// Block editor display messages.
 	ALM_BLOCK::alm_block_editor_message(

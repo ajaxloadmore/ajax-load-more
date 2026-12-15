@@ -577,7 +577,7 @@ if ( ! class_exists( 'ALM_SHORTCODE' ) ) :
 			$alm_direction = $scroll_direction ? ' alm-' . esc_attr( $scroll_direction ) : '';
 
 			// Start $ajaxloadmore element.
-			$ajaxloadmore .= '<div id="' . esc_attr( $div_id ) . '" class="' . esc_attr( $alm_wrapper_class ) . esc_attr( $wrapper_classes ) . esc_attr( $alm_loading_style ) . esc_attr( $paging_color ) . esc_attr( $alm_layouts ) . esc_attr( $alm_direction ) . '" ' . $unique_id . ' data-alm-id="" data-canonical-url="' . esc_attr( $canonical_url ) . '" data-slug="' . esc_attr( $slug ) . '" data-post-id="' . esc_attr( $post_id ) . '" ' . wp_kses_post( $is_search ) . esc_attr( $is_nested ) . ' data-localized="' . alm_convert_dashes_to_underscore( $localize_id ) . '_vars" data-alm-object="' . alm_convert_dashes_to_underscore( $localize_id ) . '">';
+			$ajaxloadmore .= '<div id="' . esc_attr( $div_id ) . '" class="' . esc_attr( $alm_wrapper_class ) . esc_attr( $wrapper_classes ) . esc_attr( $alm_loading_style ) . esc_attr( $paging_color ) . esc_attr( $alm_layouts ) . esc_attr( $alm_direction ) . '" ' . $unique_id . ' data-alm-id="" data-canonical-url="' . esc_attr( $canonical_url ) . '" data-slug="' . esc_attr( alm_encode_shortcode_brackets( $slug ) ) . '" data-post-id="' . esc_attr( alm_encode_shortcode_brackets( $post_id ) ) . '" ' . wp_kses_post( $is_search ) . esc_attr( $is_nested ) . ' data-localized="' . alm_convert_dashes_to_underscore( $localize_id ) . '_vars" data-alm-object="' . alm_convert_dashes_to_underscore( $localize_id ) . '">';
 
 			/**
 			 * ALM Inline CSS.
@@ -1215,7 +1215,7 @@ if ( ! class_exists( 'ALM_SHORTCODE' ) ) :
 			$ajaxloadmore .= $exclude ? ' data-exclude="' . esc_attr( $exclude ) . '"' : '';
 
 			// Search.
-			$ajaxloadmore .= $search ? ' data-search="' . esc_attr( $search ) . '"' : '';
+			$ajaxloadmore .= $search ? ' data-search="' . esc_attr( alm_encode_shortcode_brackets( $search ) ) . '"' : '';
 			$ajaxloadmore .= $engine ? ' data-engine="' . esc_attr( $engine ) . '"' : '';
 
 			// Custom Args.
@@ -1313,7 +1313,7 @@ if ( ! class_exists( 'ALM_SHORTCODE' ) ) :
 				// Get current permalink - (including querystring).
 				$single_post_permanlink = get_permalink( $single_post_id );
 				if ( $_SERVER['QUERY_STRING'] && apply_filters( 'alm_single_post_querystring', true ) ) {  // phpcs:ignore
-					$single_post_permanlink = $single_post_permanlink . '?' . esc_attr( $_SERVER['QUERY_STRING'] );  // phpcs:ignore
+					$single_post_permanlink = $single_post_permanlink . '?' . esc_attr( alm_encode_shortcode_brackets( $_SERVER['QUERY_STRING'] ) );  // phpcs:ignore
 				}
 
 				// Get previous post include, build output from the next post filter.

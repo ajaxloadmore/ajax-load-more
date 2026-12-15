@@ -276,7 +276,8 @@ How to install Ajax Load More.
 
 == Changelog ==
 
-= 8.0.4 - TBD =
+= 8.0.4 - December 15, 2026 =
+* SECURITY: Various security patches.
 * NEW: Added `alm_licensing_debug` filter to log license API requests and responses to the PHP error log for troubleshooting license activation issues. License keys are masked and customer details are removed from the log. Usage: `add_filter( 'alm_licensing_debug', '__return_true' );`
 
 = 8.0.3 - December 2, 2026 =
