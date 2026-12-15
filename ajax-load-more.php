@@ -7,15 +7,15 @@
  * Author: Darren Cooney
  * Twitter: @KaptonKaos
  * Author URI: https://connekthq.com
- * Version: 8.0.3
+ * Version: 8.0.4
  * License: GPL
  * Copyright: Darren Cooney & Connekt Media
  *
  * @package AjaxLoadMore
  */
 
-define( 'ALM_VERSION', '8.0.3' );
-define( 'ALM_RELEASE', 'December 2, 2026' );
+define( 'ALM_VERSION', '8.0.4' );
+define( 'ALM_RELEASE', 'December 15, 2026' );
 define( 'ALM_STORE_URL', 'https://ajaxloadmore.com' );
 
 require_once plugin_dir_path( __FILE__ ) . 'core/functions/install.php';

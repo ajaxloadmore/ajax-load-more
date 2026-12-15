@@ -803,6 +803,39 @@ function alm_get_canonical_url() {
 }
 
 /**
+ * Encode shortcode brackets (`[` and `]`) as HTML entities so the content can't be run as a shortcode
+ * by a later `do_shortcode` pass, e.g. WordPress core's `the_content` pass that runs after blocks render.
+ *
+ * Browsers decode the entities, so text and attribute values are unchanged for visitors and JavaScript.
+ * `<script>` and `<style>` contents are skipped, as entities are not decoded there.
+ *
+ * @since 8.0.4
+ * @param string $content The content or value to encode.
+ * @return string         The encoded content.
+ */
+function alm_encode_shortcode_brackets( $content ) {
+	$content = (string) $content;
+	if ( strpos( $content, '[' ) === false && strpos( $content, ']' ) === false ) {
+		return $content; // Exit early if there are no brackets.
+	}
+
+	// Split out <script> and <style> elements, keeping them as delimiters.
+	$parts = preg_split( '/(<script\b[^>]*>.*?<\/script\s*>|<style\b[^>]*>.*?<\/style\s*>)/is', $content, -1, PREG_SPLIT_DELIM_CAPTURE );
+	if ( $parts === false ) {
+		return str_replace( [ '[', ']' ], [ '&#91;', '&#93;' ], $content ); // Regex failure, encode everything.
+	}
+
+	foreach ( $parts as $index => $part ) {
+		// Odd indexes are the captured <script>/<style> elements.
+		if ( $index % 2 === 0 ) {
+			$parts[ $index ] = str_replace( [ '[', ']' ], [ '&#91;', '&#93;' ], $part );
+		}
+	}
+
+	return implode( '', $parts );
+}
+
+/**
  * Get current page slug.
  *
  * @since 2.13.0

@@ -240,21 +240,105 @@ class ALM_Licensing {
 			return false; // Bail early if no item found.
 		}
 
-		return wp_remote_post(
-			ALM_STORE_URL,
-			[
-				'method'    => 'POST',
-				'body'      => [
-					'edd_action'  => $action,
-					'license'     => $license,
-					'item_id'     => $item_id, // EDD Product ID.
-					'url'         => home_url(),
-					'environment' => function_exists( 'wp_get_environment_type' ) ? wp_get_environment_type() : 'production',
-				],
-				'timeout'   => 15,
-				'sslverify' => apply_filters( 'alm_licensing_sslverify', false ),
-			]
-		);
+		$args = [
+			'method'    => 'POST',
+			'body'      => [
+				'edd_action'  => $action,
+				'license'     => $license,
+				'item_id'     => $item_id, // EDD Product ID.
+				'url'         => home_url(),
+				'environment' => function_exists( 'wp_get_environment_type' ) ? wp_get_environment_type() : 'production',
+			],
+			'timeout'   => 15,
+			'sslverify' => apply_filters( 'alm_licensing_sslverify', false ),
+		];
+
+		$start    = microtime( true );
+		$response = wp_remote_post( ALM_STORE_URL, $args );
+
+		/**
+		 * Enable debug logging of license API requests.
+		 * Logs to the PHP error log (wp-content/debug.log when WP_DEBUG_LOG is enabled).
+		 *
+		 * Usage: add_filter( 'alm_licensing_debug', '__return_true' );
+		 *
+		 * @param bool   $debug   Whether to log the request. Default false.
+		 * @param string $action  The EDD action, e.g., 'activate_license'.
+		 * @param string $item_id The EDD product ID.
+		 * @since 8.0.4
+		 */
+		if ( apply_filters( 'alm_licensing_debug', false, $action, $item_id ) ) {
+			$this->log_license_request( $args, $response, microtime( true ) - $start );
+		}
+
+		return $response;
+	}
+
+	/**
+	 * Log a license API request and response for debugging.
+	 * The license key is masked and customer details are removed from the response.
+	 *
+	 * @param array          $args     The request arguments.
+	 * @param array|WP_Error $response The response from wp_remote_post.
+	 * @param float          $duration The request duration in seconds.
+	 * @return void
+	 * @since 8.0.4
+	 */
+	private function log_license_request( $args, $response, $duration ) {
+		$body            = $args['body'];
+		$body['license'] = $this->mask_license( $body['license'] );
+
+		$log = [
+			'url'       => ALM_STORE_URL,
+			'request'   => $body,
+			'sslverify' => $args['sslverify'],
+			'duration'  => round( $duration, 3 ) . 's',
+		];
+
+		if ( is_wp_error( $response ) ) {
+			$log['error'] = [
+				'codes'    => $response->get_error_codes(),
+				'messages' => $response->get_error_messages(),
+			];
+		} else {
+			$response_body = wp_remote_retrieve_body( $response );
+			$data          = json_decode( $response_body, true );
+
+			if ( is_array( $data ) ) {
+				// Remove customer details and mask the license key.
+				unset( $data['customer_name'], $data['customer_email'] );
+				if ( isset( $data['license_key'] ) ) {
+					$data['license_key'] = $this->mask_license( $data['license_key'] );
+				}
+			} else {
+				// Not JSON, e.g., an HTML error page from a firewall or host. Log the start of it.
+				$data = substr( wp_strip_all_tags( $response_body ), 0, 500 );
+			}
+
+			$log['response'] = [
+				'code'    => wp_remote_retrieve_response_code( $response ),
+				'message' => wp_remote_retrieve_response_message( $response ),
+				'body'    => $data,
+			];
+		}
+
+		error_log( '[Ajax Load More] License request: ' . wp_json_encode( $log, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES ) ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+	}
+
+	/**
+	 * Mask a license key for logging, e.g., `abcd************wxyz`.
+	 *
+	 * @param string $license The license key.
+	 * @return string         The masked license key.
+	 * @since 8.0.4
+	 */
+	private function mask_license( $license ) {
+		$license = (string) $license;
+		$length  = strlen( $license );
+		if ( $length <= 8 ) {
+			return str_repeat( '*', $length );
+		}
+		return substr( $license, 0, 4 ) . str_repeat( '*', $length - 8 ) . substr( $license, -4 );
 	}
 
 	/**
