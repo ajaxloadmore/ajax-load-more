@@ -5,7 +5,7 @@ Tags: infinite scroll, load more, lazy load, endless scroll, ajax load more
 Requires at least: 5.0
 Requires PHP: 5.6
 Tested up to: 7.2
-Stable tag: 8.0.3
+Stable tag: 8.0.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -275,6 +275,9 @@ How to install Ajax Load More.
 5. Implementation: Insert the Ajax Load More shortcode directly into the WordPress block editor or a theme template file.
 
 == Changelog ==
+
+= 8.0.4 - TBD =
+* NEW: Added `alm_licensing_debug` filter to log license API requests and responses to the PHP error log for troubleshooting license activation issues. License keys are masked and customer details are removed from the log. Usage: `add_filter( 'alm_licensing_debug', '__return_true' );`
 
 = 8.0.3 - December 2, 2026 =
 * SECURITY: Various security patches. Credit to the researcher, Vaibhav Sharma (itvaibhavsharma), who reported the issues discreetly.
