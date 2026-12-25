@@ -31,7 +31,7 @@
 		"and_chr >= 2.3"
 	],
 	"dependencies": {
-		"axios": "^1.21.1",
+		"axios": "^1.23.0",
 		"crypto-js": "^4.1.1",
 		"dompurify": "^3.5.0",
 		"imagesloaded": "^4.1.4",
